@@ -1,0 +1,16 @@
+# 有密钥的配置
+config.yaml
+
+# 编译出来的程序
+deploy/ark-scan
+server/ark-scan
+
+# 运行时产生的数据
+*.db
+*.db-journal
+server/photos/
+storage/
+backup/
+
+# 本地测试用的照片
+photos/

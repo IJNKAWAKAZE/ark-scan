@@ -1,0 +1,29 @@
+# 服务器上用的配置，复制成 config.yaml 再填密钥。路径都是容器里的路径，不用改。
+
+data_dir: /app/data
+listen: ":8080"
+web_dir: /app/web
+db_path: /app/storage/ark-scan.db
+photo_dir: /app/storage/photos
+daily_scans: 10
+
+telegram:
+  bot_token: ""         # 白面鸮的令牌
+  dev_user_id: 0        # 线上必须是 0
+
+model:
+  base_url: https://api.openai.com/v1
+  api_key: ""
+  name: ""
+  json_schema: true
+  timeout_seconds: 30
+
+star_rates:
+  6: 2
+  5: 8
+  4: 50
+  3: 40
+
+# 档案第 n 段需要累计获得几次才解锁。段落顺序通常是：
+# 基础档案、综合体检测试、客观履历、临床诊断分析、档案资料一到四、晋升记录
+profile_unlock: [1, 1, 1, 1, 2, 3, 4, 5, 5]

@@ -1,0 +1,14 @@
+services:
+  ark-scan:
+    build: .
+    image: ark-scan
+    container_name: ark-scan
+    restart: unless-stopped
+    # 只在本机开端口，外面的访问都走 nginx
+    ports:
+      - "127.0.0.1:18090:8080"
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./data:/app/data:ro
+      - ./web:/app/web:ro
+      - ./storage:/app/storage      # 数据库和玩家照片，要备份就备份这个目录

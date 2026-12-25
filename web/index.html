@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>寻访终端</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="style.css?v=8">
+</head>
+<body>
+
+<!-- ========== 扫描页 ========== -->
+<section id="scan-view" class="view">
+  <video id="camera" autoplay playsinline muted></video>
+  <!-- 按下快门后，定格的那一帧显示在这里 -->
+  <img id="frozen" alt="">
+
+  <div class="finder">
+    <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+    <div class="scan-line"></div>
+  </div>
+
+  <header class="scan-top">
+    <div class="title">寻访终端 <small>SCAN</small></div>
+    <div class="remaining">今日剩余 <b id="remaining">-</b><b id="bonus" class="bonus"></b></div>
+  </header>
+
+  <!-- 相机没开时盖在上面 -->
+  <div id="camera-off" class="camera-off" hidden>
+    <p id="camera-off-text">点击开启相机</p>
+    <button id="camera-start" class="button">开启相机</button>
+    <label class="button ghost">
+      用系统相机拍一张
+      <input id="system-camera" type="file" accept="image/*" capture="environment" hidden>
+    </label>
+  </div>
+
+  <button id="zoom" class="zoom" aria-label="变焦">1.0×</button>
+  <button id="shutter" class="shutter" aria-label="扫描"><span></span></button>
+
+  <!-- 扫描中和结果，全屏盖在画面上 -->
+  <div id="reveal" class="reveal" hidden>
+    <div class="status">
+      <div id="status-en" class="status-en"></div>
+      <div id="status-text" class="status-text"></div>
+    </div>
+
+    <div class="glow"></div>
+    <img id="painting" class="painting" alt="">
+
+    <div class="nameplate">
+      <div id="stars" class="stars"></div>
+      <div id="op-name" class="op-name"></div>
+      <div id="op-en" class="op-en"></div>
+      <div id="op-meta" class="op-meta"></div>
+      <div id="op-badge" class="op-badge"></div>
+    </div>
+
+    <div id="reveal-hint" class="reveal-hint">点击屏幕继续</div>
+  </div>
+</section>
+
+<!-- ========== 图鉴页 ========== -->
+<section id="dex-view" class="view" hidden>
+  <header class="dex-top">
+    <div class="title">图鉴 <small>ARCHIVE</small></div>
+    <div class="progress"><b id="owned-count">0</b> / <span id="total-count">0</span></div>
+  </header>
+
+  <div class="filters">
+    <input id="search" class="search" type="search" placeholder="搜索干员名字">
+    <!-- 星级、职业、性别这三排按钮是 app.js 里的 FILTERS 生成的 -->
+    <div class="filter-row"><span>星级</span><div id="filter-star" class="chips"></div></div>
+    <div class="filter-row"><span>职业</span><div id="filter-profession" class="chips"></div></div>
+    <div class="filter-row"><span>性别</span><div id="filter-gender" class="chips"></div></div>
+    <!-- 排序按钮是 app.js 里的 SORTS 生成的 -->
+    <div class="filter-row"><span>排序</span><div id="sort" class="chips"></div></div>
+    <div class="filter-row"><span>其他</span>
+      <div class="chips">
+        <button id="owned-only">只看已获得</button>
+        <button id="voice-lang"></button>
+      </div>
+    </div>
+    <div id="shown-count" class="shown-count"></div>
+  </div>
+
+  <div id="grid" class="grid"></div>
+</section>
+
+<!-- ========== 干员详情 ========== -->
+<div id="detail" class="detail" hidden>
+  <button id="detail-close" class="detail-close">×</button>
+  <img id="detail-painting" class="detail-painting" alt="">
+  <div class="detail-body">
+    <div id="detail-stars" class="stars lit"></div>
+    <div id="detail-name" class="op-name"></div>
+    <div id="detail-en" class="op-en"></div>
+    <p id="detail-intro" class="detail-intro"></p>
+    <dl id="detail-facts" class="facts"></dl>
+    <div class="panel-title">语音 <small>VOICE</small></div>
+    <div id="detail-voices" class="chips voices"></div>
+
+    <div class="panel-title">获得记录 <small>RECORD</small></div>
+    <img id="detail-photo" class="detail-photo" alt="获得时拍的照片">
+    <p id="detail-record" class="detail-record"></p>
+
+    <div id="detail-profile" class="profile"></div>
+  </div>
+</div>
+
+<nav class="tabs">
+  <button data-view="scan-view" class="on">扫描<small>SCAN</small></button>
+  <button data-view="dex-view">图鉴<small>ARCHIVE</small></button>
+</nav>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="app.js?v=8"></script>
+</body>
+</html>

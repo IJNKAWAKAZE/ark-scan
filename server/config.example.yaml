@@ -1,0 +1,37 @@
+# 复制成 config.yaml 再填。config.yaml 里有密钥，不要提交到仓库。
+
+# 数据目录，里面要有 operators.json、races.yaml、triggers.yaml
+data_dir: ../data
+
+# ---- 下面这一段只有 serve 命令用到 ----
+
+listen: ":8080"
+web_dir: ../web           # 小程序页面所在的目录，会挂在 / 下面
+db_path: ark-scan.db      # SQLite 数据库文件
+photo_dir: photos         # 玩家获得干员时拍的照片存这里
+daily_scans: 10           # 每人每天能获得几次干员；没扫到东西不算次数
+
+telegram:
+  bot_token: ""           # 打开小程序的那个机器人的令牌，用来验证玩家身份
+  dev_user_id: 0          # 只在本机调试时用：填一个非 0 的数字，就跳过验证，所有请求都当成这个玩家
+
+# 识别用的模型。只要兼容 OpenAI 的 chat/completions 接口并且能看图就行，
+# 换模型只改这一段。
+model:
+  base_url: https://api.openai.com/v1
+  api_key: ""
+  name: ""              # 必填，选一个能看图的型号
+  json_schema: true     # 模型支持 json_schema 结构化输出就开着；不支持就改成 false
+  timeout_seconds: 30
+
+# 靠种族随机出干员时，各星级的概率（百分比），沿用游戏寻访。
+# 命中专属触发词时不看这个，直接出对应干员。
+star_rates:
+  6: 2
+  5: 8
+  4: 50
+  3: 40     # 三星及以下
+
+# 档案第 n 段需要累计获得几次才解锁。段落顺序通常是：
+# 基础档案、综合体检测试、客观履历、临床诊断分析、档案资料一到四、晋升记录
+profile_unlock: [1, 1, 1, 1, 2, 3, 4, 5, 5]

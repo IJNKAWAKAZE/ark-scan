@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>相机测试</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 12px;
+    background: #16181c;
+    color: #e8e8e8;
+    font: 15px/1.5 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  h2 {
+    margin: 18px 0 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #f0a020;
+  }
+  video, img {
+    display: block;
+    width: 100%;
+    max-height: 60vh;
+    background: #000;
+    object-fit: contain;
+  }
+  img:not([src]) { display: none; }
+  button, label.button {
+    display: inline-block;
+    margin: 8px 8px 0 0;
+    padding: 10px 16px;
+    border: 1px solid #666;
+    background: #2a2d33;
+    color: #fff;
+    font-size: 15px;
+  }
+  input[type=file] { display: none; }
+  #log {
+    margin: 0;
+    padding: 10px;
+    background: #000;
+    color: #9fdf9f;
+    font: 12px/1.6 ui-monospace, Menlo, Consolas, monospace;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+</style>
+</head>
+<body>
+
+<h2>1. 实时取景</h2>
+<video id="video" autoplay playsinline muted></video>
+<button id="start">打开相机</button>
+<button id="shoot">拍一张</button>
+<img id="shot" alt="实时取景拍到的照片">
+
+<h2>2. 系统相机（对比用）</h2>
+<label class="button">
+  调起系统相机
+  <input id="file" type="file" accept="image/*" capture="environment">
+</label>
+<img id="picked" alt="系统相机拍到的照片">
+
+<h2>3. 状态（出问题时把这块截图发我）</h2>
+<pre id="log"></pre>
+
+<script>
+var video = document.getElementById('video');
+var logBox = document.getElementById('log');
+var stream = null;
+
+function log(text) {
+  logBox.textContent += text + '\n';
+}
+
+// ---- 环境信息 ----
+
+function showEnvironment() {
+  var tg = window.Telegram && window.Telegram.WebApp;
+  if (tg && tg.initData) {
+    tg.ready();
+    tg.expand();
+    log('Telegram: 是，平台 ' + tg.platform + '，版本 ' + tg.version);
+  } else {
+    log('Telegram: 否（不是通过机器人按钮打开的，结果仅供参考）');
+  }
+  log('HTTPS: ' + (window.isSecureContext ? '是' : '否，相机接口用不了'));
+  log('相机接口: ' + (navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? '有' : '没有'));
+  log('浏览器: ' + navigator.userAgent);
+  log('');
+}
+
+// ---- 实时取景 ----
+
+function startCamera(reason) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    log('[' + reason + '] 没有相机接口，无法实时取景');
+    return;
+  }
+  stopCamera();
+
+  var began = Date.now();
+  navigator.mediaDevices.getUserMedia({
+    audio: false,
+    video: { facingMode: { ideal: 'environment' } }   // 优先后置摄像头
+  }).then(function (s) {
+    stream = s;
+    video.srcObject = s;
+    var settings = s.getVideoTracks()[0].getSettings();
+    log('[' + reason + '] 打开成功，用时 ' + (Date.now() - began) + ' 毫秒，'
+        + '分辨率 ' + settings.width + 'x' + settings.height
+        + '，朝向 ' + (settings.facingMode || '未知'));
+  }).catch(function (err) {
+    log('[' + reason + '] 打开失败: ' + err.name + ' - ' + err.message);
+  });
+}
+
+function stopCamera() {
+  if (stream) {
+    stream.getTracks().forEach(function (track) { track.stop(); });
+    stream = null;
+  }
+}
+
+function shoot() {
+  if (!stream || !video.videoWidth) {
+    log('[拍照] 相机还没打开');
+    return;
+  }
+  var canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+
+  var dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+  document.getElementById('shot').src = dataUrl;
+  // base64 每 4 个字符对应 3 个字节
+  var kb = Math.round(dataUrl.length * 3 / 4 / 1024);
+  log('[拍照] 成功，' + canvas.width + 'x' + canvas.height + '，约 ' + kb + ' KB');
+}
+
+// ---- 系统相机 ----
+
+function pickFile(event) {
+  var file = event.target.files[0];
+  if (!file) {
+    log('[系统相机] 没有拿到照片（可能取消了）');
+    return;
+  }
+  document.getElementById('picked').src = URL.createObjectURL(file);
+  log('[系统相机] 成功，类型 ' + file.type + '，' + Math.round(file.size / 1024) + ' KB');
+}
+
+// ---- 启动 ----
+
+document.getElementById('start').addEventListener('click', function () { startCamera('点按钮'); });
+document.getElementById('shoot').addEventListener('click', shoot);
+document.getElementById('file').addEventListener('change', pickFile);
+
+// 切到后台时关掉相机，回来时不自动重开，免得反复弹权限
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden) stopCamera();
+});
+
+showEnvironment();
+// 先试一次不点按钮直接打开，看这个环境是否允许
+startCamera('自动');
+</script>
+</body>
+</html>
