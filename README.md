@@ -202,4 +202,6 @@ python3 tools/gen_operators.py <游戏数据目录> data
 
 ## 说明
 
+代码以 [MIT 许可证](LICENSE) 开源。
+
 这是一个爱好者做的非官方项目，与鹰角网络没有关联。《明日方舟》的角色、美术、语音和文本的版权归鹰角网络所有。干员数据来自 [ArknightsGameData](https://github.com/Kengxxiao/ArknightsGameData)，图片和语音引用自 [PRTS](https://prts.wiki)。
